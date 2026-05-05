@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoDigital — Diagnóstico Digital Gratuito</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --accent: #00e5a0;
+    --accent2: #ff4d6d;
+    --accent3: #7b61ff;
+    --text: #f0f0f8;
+    --muted: #6b6b8a;
+    --border: #2a2a3f;
+    --success: #00e5a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(0,229,160,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 10% 80%, rgba(123,97,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,77,109,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 32px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 780px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--text); }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 60px 0 48px;
+    text-align: center;
+  }
+
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .hero-label::before, .hero-label::after {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 16px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .hero-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 24px;
+    margin-top: 8px;
+  }
+
+  .hero-stat-item {
+    text-align: center;
+  }
+
+  .hero-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-stat-divider {
+    width: 1px;
+    height: 36px;
+    background: var(--border);
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+    justify-content: center;
+  }
+
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .step-dot.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,160,0.1);
+    box-shadow: 0 0 16px rgba(0,229,160,0.2);
+  }
+
+  .step-dot.done {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  .step-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+
+  .step-label.active { color: var(--accent); }
+
+  .step-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 60px;
+    transition: background 0.5s;
+  }
+
+  .step-line.done { background: var(--accent); }
+
+  /* QUIZ CARD */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), transparent);
+  }
+
+  .step-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .quiz-question {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .quiz-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+
+  /* OPTIONS */
+  .options-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover {
+    border-color: rgba(0,229,160,0.4);
+    background: rgba(0,229,160,0.04);
+    transform: translateX(4px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.08);
+    color: var(--accent);
+  }
+
+  .option-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+
+  .option-text { flex: 1; }
+  .option-title { font-weight: 500; display: block; }
+  .option-desc { font-size: 12px; color: var(--muted); margin-top: 2px; display: block; }
+
+  .option-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .option-btn.selected .option-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .option-btn.selected .option-check::after {
+    content: '✓';
+    font-size: 11px;
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  /* TEXT INPUT */
+  .text-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+
+  .text-input:focus { border-color: rgba(0,229,160,0.5); }
+  .text-input::placeholder { color: var(--muted); }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 480px) {
+    .input-row { grid-template-columns: 1fr; }
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-label { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 0.5px; }
+
+  /* NAV BUTTONS */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 24px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-back:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-next {
+    flex: 1;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 24px;
+    color: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-next:hover {
+    background: #00ffb0;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,229,160,0.25);
+  }
+
+  .btn-next:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* SCORE BAR */
+  .score-bar-wrap {
+    background: var(--surface);
+    border-radius: 8px;
+    height: 6px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 1s ease, background 0.5s;
+    background: var(--accent);
+  }
+
+  /* RESULTS */
+  .result-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    position: relative;
+    flex-direction: column;
+  }
+
+  .score-circle-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 44px;
+    line-height: 1;
+  }
+
+  .score-circle-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .result-subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 400px;
+    margin: 0 auto;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* FINDINGS */
+  .findings-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .finding-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    animation: slideUp 0.4s ease both;
+  }
+
+  .finding-card:nth-child(1) { animation-delay: 0.1s; }
+  .finding-card:nth-child(2) { animation-delay: 0.2s; }
+  .finding-card:nth-child(3) { animation-delay: 0.3s; }
+  .finding-card:nth-child(4) { animation-delay: 0.4s; }
+
+  .finding-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .finding-icon.red { background: rgba(255,77,109,0.12); }
+  .finding-icon.yellow { background: rgba(255,196,0,0.12); }
+  .finding-icon.green { background: rgba(0,229,160,0.12); }
+
+  .finding-content h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .finding-content p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .finding-status {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    align-self: center;
+  }
+
+  .finding-status.critical { background: rgba(255,77,109,0.15); color: #ff4d6d; border: 1px solid rgba(255,77,109,0.3); }
+  .finding-status.warning { background: rgba(255,196,0,0.12); color: #ffc400; border: 1px solid rgba(255,196,0,0.3); }
+  .finding-status.ok { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.3); }
+
+  /* CTA BLOCK */
+  .cta-block {
+    background: linear-gradient(135deg, rgba(0,229,160,0.08), rgba(123,97,255,0.08));
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 20px;
+    padding: 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.5s ease 0.5s both;
+  }
+
+  .cta-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .cta-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .cta-points {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .cta-point {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .cta-point span { color: var(--accent); font-size: 16px; }
+
+  .btn-cta {
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    padding: 16px 40px;
+    color: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-cta:hover {
+    background: #00ffb0;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,229,160,0.3);
+  }
+
+  .btn-restart {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 24px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 14px;
+    display: inline-block;
+  }
+
+  .btn-restart:hover { color: var(--text); border-color: var(--text); }
+
+  /* CALENDAR MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 520px;
+    width: 100%;
+    position: relative;
+    animation: slideUp 0.3s ease;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 32px; height: 32px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .modal-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .success-state {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .success-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .success-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .success-msg {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px 24px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer strong { color: var(--accent); }
+
+  /* HIDDEN */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .hidden { display: none !important; }
+
+  /* RANGE SLIDER */
+  .range-wrap { margin: 8px 0 16px; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+  input[type=range] {
+    width: 100%;
+    appearance: none;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0,229,160,0.4);
+  }
+  .range-value {
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent);
+    margin-top: 8px;
+    letter-spacing: 2px;
+  }
+
+  /* CHIP SELECT */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .chip:hover { border-color: rgba(0,229,160,0.4); color: var(--text); }
+  .chip.selected { border-color: var(--accent); background: rgba(0,229,160,0.1); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Neo<span>Digital</span></div>
+  <div class="badge">⚡ Diagnóstico Gratuito</div>
+</header>
+
+<!-- SCREEN 1: Hero -->
+<div class="screen active" id="screen-hero">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-label">Para PYMES que quieren crecer</div>
+      <h1>¿Tu marketing<br><em>realmente funciona?</em></h1>
+      <p>Responde 6 preguntas y recibe un diagnóstico personalizado de tu situación digital. Sin costo. Sin compromiso.</p>
+      <div class="hero-stat">
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">3 MIN</div>
+          <div class="hero-stat-label">Duración</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">100%</div>
+          <div class="hero-stat-label">Gratuito</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">+200</div>
+          <div class="hero-stat-label">PYMES diagnosticadas</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-bottom: 60px;">
+      <button class="btn-next" style="display:inline-flex; width:auto; padding: 18px 48px; font-size:16px;" onclick="startQuiz()">
+        Comenzar diagnóstico →
+      </button>
+      <p style="font-size:12px; color:var(--muted); margin-top:12px; font-family:'DM Mono',monospace;">Sin registro previo requerido</p>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: Quiz -->
+<div class="screen" id="screen-quiz">
+  <div class="container" style="padding-top: 40px; padding-bottom: 60px;">
+
+    <!-- Progress -->
+    <div class="progress-bar" id="progress-bar">
+      <div class="progress-step">
+        <div class="step-dot active" id="dot-1">1</div>
+        <div class="step-label active" id="label-1">Negocio</div>
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="progress-step">
+        <div class="step-dot" id="dot-2">2</div>
+        <div class="step-label" id="label-2">Clientes</div>
+      </div>
+      <div class="step-line" id="line-2"></div>
+      <div class="progress-step">
+        <div class="step-dot" id="dot-3">3</div>
+        <div class="step-label" id="label-3">Digital</div>
+      </div>
+      <div class="step-line" id="line-3"></div>
+      <div class="progress-step">
+        <div class="step-dot" id="dot-4">4</div>
+        <div class="step-label" id="label-4">Resultados</div>
+      </div>
+      <div class="step-line" id="line-4"></div>
+      <div class="progress-step">
+        <div class="step-dot" id="dot-5">5</div>
+        <div class="step-label" id="label-5">Retos</div>
+      </div>
+      <div class="step-line" id="line-5"></div>
+      <div class="progress-step">
+        <div class="step-dot" id="dot-6">6</div>
+        <div class="step-label" id="label-6">Datos</div>
+      </div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quiz-card" id="q1">
+      <span class="step-tag">Paso 1 de 6 — Tu negocio</span>
+      <div class="quiz-question">¿En qué sector opera tu PYME?</div>
+      <div class="quiz-sub">Esto nos permite compararte con negocios similares al tuyo.</div>
+      <div class="options-grid" id="q1-options">
+        <button class="option-btn" onclick="selectOption('q1','sector','retail','🛍️','Comercio / Retail','Tienda física, e-commerce o mixto')">
+          <span class="option-icon">🛍️</span><div class="option-text"><span class="option-title">Comercio / Retail</span><span class="option-desc">Tienda física, e-commerce o mixto</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q1','sector','servicios','💼','Servicios profesionales','Consultoría, legal, contabilidad, etc.')">
+          <span class="option-icon">💼</span><div class="option-text"><span class="option-title">Servicios profesionales</span><span class="option-desc">Consultoría, legal, contabilidad, etc.</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q1','sector','gastronomia','🍽️','Gastronomía / Hospitalidad','Restaurantes, cafeterías, hoteles')">
+          <span class="option-icon">🍽️</span><div class="option-text"><span class="option-title">Gastronomía / Hospitalidad</span><span class="option-desc">Restaurantes, cafeterías, hoteles</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q1','sector','salud','🏥','Salud / Bienestar','Clínicas, gimnasios, estética')">
+          <span class="option-icon">🏥</span><div class="option-text"><span class="option-title">Salud / Bienestar</span><span class="option-desc">Clínicas, gimnasios, estética</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q1','sector','otro','🏢','Otro sector','Manufactura, tecnología, educación, etc.')">
+          <span class="option-icon">🏢</span><div class="option-text"><span class="option-title">Otro sector</span><span class="option-desc">Manufactura, tecnología, educación, etc.</span></div><div class="option-check"></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-next" id="next-q1" disabled onclick="goToQ(2)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-card hidden" id="q2">
+      <span class="step-tag">Paso 2 de 6 — Tus clientes</span>
+      <div class="quiz-question">¿Cómo llegan hoy tus nuevos clientes?</div>
+      <div class="quiz-sub">Selecciona todas las que apliquen.</div>
+      <div class="chips" id="q2-chips">
+        <div class="chip" onclick="toggleChip(this,'recomendaciones')">👥 Recomendaciones</div>
+        <div class="chip" onclick="toggleChip(this,'redes')">📱 Redes sociales</div>
+        <div class="chip" onclick="toggleChip(this,'google')">🔍 Google / SEO</div>
+        <div class="chip" onclick="toggleChip(this,'publicidad')">📢 Publicidad pagada</div>
+        <div class="chip" onclick="toggleChip(this,'eventos')">🎤 Eventos / ferias</div>
+        <div class="chip" onclick="toggleChip(this,'no-se')">🤷 No lo sé con certeza</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goToQ(1)">← Atrás</button>
+        <button class="btn-next" id="next-q2" onclick="goToQ(3)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-card hidden" id="q3">
+      <span class="step-tag">Paso 3 de 6 — Tu presencia digital</span>
+      <div class="quiz-question">¿Qué tan desarrollada está tu presencia en internet?</div>
+      <div class="quiz-sub">Sé honesto — esto es para darte el diagnóstico más preciso.</div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="selectOption('q3','digital','0','🚫','Casi nula','No tenemos web ni redes activas')">
+          <span class="option-icon">🚫</span><div class="option-text"><span class="option-title">Casi nula</span><span class="option-desc">No tenemos web ni redes activas</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q3','digital','25','📄','Básica','Tenemos web o redes, pero pocas actualizaciones')">
+          <span class="option-icon">📄</span><div class="option-text"><span class="option-title">Básica</span><span class="option-desc">Tenemos web o redes, pero pocas actualizaciones</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q3','digital','55','📊','Intermedia','Publicamos seguido pero sin estrategia clara')">
+          <span class="option-icon">📊</span><div class="option-text"><span class="option-title">Intermedia</span><span class="option-desc">Publicamos seguido pero sin estrategia clara</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q3','digital','80','🚀','Avanzada','Tenemos estrategia, métricas y campañas activas')">
+          <span class="option-icon">🚀</span><div class="option-text"><span class="option-title">Avanzada</span><span class="option-desc">Tenemos estrategia, métricas y campañas activas</span></div><div class="option-check"></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goToQ(2)">← Atrás</button>
+        <button class="btn-next" id="next-q3" disabled onclick="goToQ(4)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-card hidden" id="q4">
+      <span class="step-tag">Paso 4 de 6 — Tus resultados</span>
+      <div class="quiz-question">¿Cuántos leads o contactos nuevos recibes al mes?</div>
+      <div class="quiz-sub">Aproximado está bien. Un lead = alguien que pregunta por tu negocio.</div>
+      <div class="range-wrap">
+        <div class="range-labels"><span>0</span><span>25</span><span>50</span><span>100+</span></div>
+        <input type="range" min="0" max="100" value="10" step="5" id="leads-range" oninput="updateLeadsValue(this.value)">
+        <div class="range-value" id="leads-value">10 leads/mes</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goToQ(3)">← Atrás</button>
+        <button class="btn-next" onclick="goToQ(5)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-card hidden" id="q5">
+      <span class="step-tag">Paso 5 de 6 — Tu mayor reto</span>
+      <div class="quiz-question">¿Cuál es tu principal dolor hoy en marketing?</div>
+      <div class="quiz-sub">Elige el que más te preocupa.</div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="selectOption('q5','dolor','leads','🎯','No genero suficientes leads','Me cuesta atraer prospectos nuevos')">
+          <span class="option-icon">🎯</span><div class="option-text"><span class="option-title">No genero suficientes leads</span><span class="option-desc">Me cuesta atraer prospectos nuevos</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q5','dolor','conversion','💸','Los leads no convierten','Llegan pero no compran')">
+          <span class="option-icon">💸</span><div class="option-text"><span class="option-title">Los leads no convierten</span><span class="option-desc">Llegan pero no compran</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q5','dolor','visibilidad','👁️','Poca visibilidad online','Nadie me encuentra en internet')">
+          <span class="option-icon">👁️</span><div class="option-text"><span class="option-title">Poca visibilidad online</span><span class="option-desc">Nadie me encuentra en internet</span></div><div class="option-check"></div>
+        </button>
+        <button class="option-btn" onclick="selectOption('q5','dolor','roi','📉','No sé si mi inversión funciona','No mido el retorno de lo que gasto')">
+          <span class="option-icon">📉</span><div class="option-text"><span class="option-title">No sé si mi inversión funciona</span><span class="option-desc">No mido el retorno de lo que gasto</span></div><div class="option-check"></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goToQ(4)">← Atrás</button>
+        <button class="btn-next" id="next-q5" disabled onclick="goToQ(6)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="quiz-card hidden" id="q6">
+      <span class="step-tag">Paso 6 de 6 — Recibe tu diagnóstico</span>
+      <div class="quiz-question">¿Dónde enviamos tu reporte?</div>
+      <div class="quiz-sub">Tu diagnóstico completo llega a tu correo en menos de 24 horas.</div>
+      <div class="input-row">
+        <div class="input-group">
+          <label class="input-label">Nombre</label>
+          <input type="text" class="text-input" id="inp-nombre" placeholder="Tu nombre" oninput="checkQ6()">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Empresa</label>
+          <input type="text" class="text-input" id="inp-empresa" placeholder="Nombre de tu PYME" oninput="checkQ6()">
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:12px;">
+        <label class="input-label">Correo electrónico</label>
+        <input type="email" class="text-input" id="inp-email" placeholder="tu@empresa.com" oninput="checkQ6()">
+      </div>
+      <div class="input-group">
+        <label class="input-label">¿Cuánto inviertes en marketing al mes? (opcional)</label>
+        <input type="text" class="text-input" id="inp-budget" placeholder="Ej. $5,000 MXN / $500 USD">
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goToQ(5)">← Atrás</button>
+        <button class="btn-next" id="next-q6" disabled onclick="showResults()">Ver mi diagnóstico ✦</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SCREEN 3: Results -->
+<div class="screen" id="screen-results">
+  <div class="container" style="padding-top: 40px; padding-bottom: 60px;">
+
+    <div class="result-header">
+      <div class="score-circle" id="score-circle">
+        <div class="score-circle-num" id="score-num">--</div>
+        <div class="score-circle-label">/ 100</div>
+      </div>
+      <div class="result-title" id="result-title">Diagnóstico Digital</div>
+      <div class="result-subtitle" id="result-subtitle">Analizando tus respuestas...</div>
+    </div>
+
+    <div style="margin-bottom: 24px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; font-family:'DM Mono',monospace; color:var(--muted); margin-bottom:6px;">
+        <span>SALUD DIGITAL</span>
+        <span id="score-pct">0%</span>
+      </div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" id="score-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="findings-grid" id="findings-grid"></div>
+
+    <div class="cta-block">
+      <div class="cta-title">¿Listo para tu sesión estratégica?</div>
+      <div class="cta-sub" id="cta-sub">Reserva una sesión de diagnóstico en vivo de 30 minutos. Sin costo. Sin presión de venta.</div>
+      <div class="cta-points">
+        <div class="cta-point"><span>✓</span> Sesión 1:1 con experto</div>
+        <div class="cta-point"><span>✓</span> Plan de acción personalizado</div>
+        <div class="cta-point"><span>✓</span> Sin costo</div>
+      </div>
+      <button class="btn-cta" onclick="openModal()">
+        Reservar sesión gratuita →
+      </button>
+      <br>
+      <button class="btn-restart" onclick="restartQuiz()">↺ Hacer nuevo diagnóstico</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: Booking -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-form-state">
+      <div class="modal-title">Reserva tu sesión</div>
+      <div class="modal-sub">Un estratega de NeoDigital se conectará contigo en el horario que elijas.</div>
+
+      <div class="input-group" style="margin-bottom:12px;">
+        <label class="input-label">Horario preferido</label>
+        <select class="text-input" id="modal-horario" style="cursor:pointer;">
+          <option value="">Selecciona un horario...</option>
+          <option>Lunes 10:00 AM</option>
+          <option>Lunes 3:00 PM</option>
+          <option>Martes 11:00 AM</option>
+          <option>Miércoles 10:00 AM</option>
+          <option>Jueves 4:00 PM</option>
+          <option>Viernes 9:00 AM</option>
+        </select>
+      </div>
+
+      <div class="input-group" style="margin-bottom:12px;">
+        <label class="input-label">¿Qué quieres lograr en los próximos 3 meses?</label>
+        <textarea class="text-input" rows="3" id="modal-objetivo" placeholder="Ej. Duplicar mis leads, mejorar mi presencia en Google, entender qué canales usar..."></textarea>
+      </div>
+
+      <button class="btn-cta" style="width:100%; justify-content:center;" onclick="submitBooking()">
+        Confirmar sesión →
+      </button>
+    </div>
+
+    <div class="success-state hidden" id="modal-success">
+      <span class="success-icon">🎯</span>
+      <div class="success-title">¡Sesión confirmada!</div>
+      <p class="success-msg">
+        Recibirás un correo con los detalles de tu sesión en los próximos minutos.<br><br>
+        <strong style="color:var(--accent);">Tu estratega revisará tu diagnóstico antes de la llamada</strong> para llegar con recomendaciones concretas para tu negocio.
+      </p>
+      <button class="btn-restart" style="margin-top:24px;" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  NeoDigital © 2025 — <strong>Estrategia Digital para PYMES</strong> — Prototipo funcional del embudo educativo
+</footer>
+
+<script>
+  const answers = {};
+  let currentQ = 1;
+
+  function startQuiz() {
+    document.getElementById('screen-hero').classList.remove('active');
+    document.getElementById('screen-quiz').classList.add('active');
+    updateProgress(1);
+  }
+
+  function goToQ(num) {
+    document.getElementById('q' + currentQ).classList.add('hidden');
+    document.getElementById('q' + num).classList.remove('hidden');
+    currentQ = num;
+    updateProgress(num);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress(step) {
+    for (let i = 1; i <= 6; i++) {
+      const dot = document.getElementById('dot-' + i);
+      const label = document.getElementById('label-' + i);
+      const line = document.getElementById('line-' + i);
+
+      dot.className = 'step-dot';
+      label.className = 'step-label';
+      if (line) line.className = 'step-line';
+
+      if (i < step) {
+        dot.classList.add('done');
+        dot.textContent = '✓';
+        if (line) line.classList.add('done');
+      } else if (i === step) {
+        dot.classList.add('active');
+        dot.textContent = i;
+        label.classList.add('active');
+      } else {
+        dot.textContent = i;
+      }
+    }
+  }
+
+  function selectOption(qId, key, value, icon, title, desc) {
+    answers[key] = value;
+    const btns = document.querySelectorAll('#' + qId + ' .option-btn');
+    btns.forEach(b => b.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+
+    const nextBtn = document.getElementById('next-' + qId);
+    if (nextBtn) nextBtn.disabled = false;
+  }
+
+  function toggleChip(el, value) {
+    el.classList.toggle('selected');
+    if (!answers['canales']) answers['canales'] = [];
+    const idx = answers['canales'].indexOf(value);
+    if (el.classList.contains('selected')) {
+      if (idx === -1) answers['canales'].push(value);
+    } else {
+      if (idx > -1) answers['canales'].splice(idx, 1);
+    }
+  }
+
+  function updateLeadsValue(val) {
+    answers['leads'] = parseInt(val);
+    const label = val >= 100 ? '100+ leads/mes' : val + ' leads/mes';
+    document.getElementById('leads-value').textContent = label;
+  }
+
+  function checkQ6() {
+    const n = document.getElementById('inp-nombre').value.trim();
+    const e = document.getElementById('inp-empresa').value.trim();
+    const em = document.getElementById('inp-email').value.trim();
+    const valid = n && e && em && em.includes('@');
+    document.getElementById('next-q6').disabled = !valid;
+  }
+
+  function calculateScore() {
+    let score = 30; // base
+
+    // Digital presence
+    const digital = parseInt(answers['digital'] || 0);
+    score += digital * 0.4;
+
+    // Leads
+    const leads = answers['leads'] || 10;
+    if (leads >= 50) score += 20;
+    else if (leads >= 20) score += 12;
+    else if (leads >= 10) score += 6;
+    else score -= 5;
+
+    // Canales conocidos
+    const canales = answers['canales'] || [];
+    if (!canales.includes('no-se')) score += Math.min(canales.length * 4, 16);
+    else score -= 8;
+
+    // Pain point (shows self-awareness = ok)
+    if (answers['dolor']) score += 4;
+
+    return Math.min(Math.max(Math.round(score), 10), 95);
+  }
+
+  function showResults() {
+    answers['nombre'] = document.getElementById('inp-nombre').value;
+    answers['empresa'] = document.getElementById('inp-empresa').value;
+    answers['email'] = document.getElementById('inp-email').value;
+
+    document.getElementById('screen-quiz').classList.remove('active');
+    document.getElementById('screen-results').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const score = calculateScore();
+
+    // Animate score
+    const circle = document.getElementById('score-circle');
+    const scoreNum = document.getElementById('score-num');
+    const scoreBar = document.getElementById('score-bar');
+    const scorePct = document.getElementById('score-pct');
+
+    // Color by score
+    let color, bgColor;
+    if (score < 35) { color = '#ff4d6d'; bgColor = 'rgba(255,77,109,0.12)'; }
+    else if (score < 60) { color = '#ffc400'; bgColor = 'rgba(255,196,0,0.12)'; }
+    else { color = '#00e5a0'; bgColor = 'rgba(0,229,160,0.1)'; }
+
+    circle.style.background = bgColor;
+    circle.style.border = '3px solid ' + color;
+    scoreNum.style.color = color;
+    scoreBar.style.background = color;
+
+    let current = 0;
+    const interval = setInterval(() => {
+      current = Math.min(current + 2, score);
+      scoreNum.textContent = current;
+      scoreBar.style.width = current + '%';
+      scorePct.textContent = current + '%';
+      if (current >= score) clearInterval(interval);
+    }, 24);
+
+    // Title and subtitle
+    const nombre = answers['nombre'] || 'tu negocio';
+    let title, subtitle;
+    if (score < 35) {
+      title = 'ZONA DE RIESGO';
+      subtitle = `${nombre}, tu presencia digital tiene brechas críticas que están costándote clientes hoy.`;
+    } else if (score < 60) {
+      title = 'POTENCIAL SIN EXPLOTAR';
+      subtitle = `Vas por buen camino, pero hay oportunidades clave que aún no estás aprovechando.`;
+    } else {
+      title = 'BUEN PUNTO DE PARTIDA';
+      subtitle = `Tienes bases sólidas. El siguiente nivel es sistematizar y escalar lo que ya funciona.`;
+    }
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('result-subtitle').textContent = subtitle;
+
+    // Generate findings
+    const canales = answers['canales'] || [];
+    const digital = parseInt(answers['digital'] || 0);
+    const leads = answers['leads'] || 10;
+    const dolor = answers['dolor'] || 'leads';
+
+    const findings = [];
+
+    if (canales.includes('no-se') || canales.length === 0) {
+      findings.push({ icon: '📊', type: 'red', status: 'critical', title: 'Sin trazabilidad de clientes', desc: 'No saber de dónde vienen tus clientes significa que no puedes repetir lo que funciona ni cortar lo que no. El 73% de los negocios sin tracking pierden entre 30–60% de su inversión.' });
+    } else if (canales.length <= 2) {
+      findings.push({ icon: '⚡', type: 'yellow', status: 'warning', title: 'Dependencia de pocos canales', desc: 'Dependes de 1–2 fuentes para conseguir clientes. Si una falla (ej. cambio de algoritmo), tu flujo de leads cae. Lo ideal son 3–4 canales complementarios.' });
+    } else {
+      findings.push({ icon: '✅', type: 'green', status: 'ok', title: 'Multi-canal activo', desc: 'Tienes diversificación de canales, lo que reduce riesgo. El siguiente paso es identificar cuál tiene mejor ROI y concentrar recursos ahí.' });
+    }
+
+    if (digital <= 25) {
+      findings.push({ icon: '🌐', type: 'red', status: 'critical', title: 'Presencia digital insuficiente', desc: 'Con presencia nula o básica, estás invisible para el 81% de compradores B2B que investigan en línea antes de comprar. Esto bloquea activamente tu crecimiento.' });
+    } else if (digital <= 55) {
+      findings.push({ icon: '📱', type: 'yellow', status: 'warning', title: 'Presencia digital sin estrategia', desc: 'Publicas, pero sin un sistema. Las empresas con estrategia de contenido generan 67% más leads que las que publican sin plan. Necesitas estructura, no más volumen.' });
+    } else {
+      findings.push({ icon: '🚀', type: 'green', status: 'ok', title: 'Presencia digital estructurada', desc: 'Tu nivel digital es una ventaja competitiva real. El siguiente paso es optimizar conversiones: ¿cuántos visitantes se convierten en leads calificados?' });
+    }
+
+    if (leads < 10) {
+      findings.push({ icon: '🎯', type: 'red', status: 'critical', title: 'Volumen de leads muy bajo', desc: `Con menos de 10 leads/mes, tu pipeline es frágil. Un embudo educativo bien configurado puede triplicar ese número en 90 días sin aumentar presupuesto publicitario.` });
+    } else if (leads < 30) {
+      findings.push({ icon: '📈', type: 'yellow', status: 'warning', title: 'Leads insuficientes para escalar', desc: `${leads} leads/mes es un inicio, pero no es escalable. Las empresas B2B con $1M+ en ingresos manejan mínimo 60–80 leads/mes. Hay margen de crecimiento significativo.` });
+    } else {
+      findings.push({ icon: '💪', type: 'green', status: 'ok', title: 'Flujo de leads saludable', desc: `${leads} leads/mes es un buen volumen. El enfoque ahora debe estar en calidad: ¿qué porcentaje se convierte en cliente? El benchmark B2B es 20–30% al fondo del embudo.` });
+    }
+
+    const dolorMap = {
+      leads: { icon: '🎯', title: 'Prioridad: Generación de demanda', desc: 'Tu embudo necesita más combustible en la entrada. Estrategia recomendada: contenido educativo en LinkedIn + SEO local + lead magnet específico para tu sector.' },
+      conversion: { icon: '💡', title: 'Prioridad: Optimización de conversión', desc: 'El problema no es atraer, es convencer. La clave está en el seguimiento: el 80% de las ventas B2B ocurren después del 5° contacto. Necesitas un sistema de nurturing automatizado.' },
+      visibilidad: { icon: '🔍', title: 'Prioridad: Posicionamiento digital', desc: 'Ser invisible en Google cuesta clientes todos los días. El SEO local y el contenido de nicho son las palancas más rentables para aumentar visibilidad en 60–90 días.' },
+      roi: { icon: '📊', title: 'Prioridad: Medición y atribución', desc: 'Sin datos no hay decisiones. Instalar Google Analytics 4 + UTMs + un CRM básico (gratuito) puede darte visibilidad completa en menos de una semana.' }
+    };
+
+    const dolorFinding = dolorMap[dolor];
+    if (dolorFinding) {
+      findings.push({ icon: dolorFinding.icon, type: 'yellow', status: 'warning', title: dolorFinding.title, desc: dolorFinding.desc });
+    }
+
+    const grid = document.getElementById('findings-grid');
+    grid.innerHTML = '';
+    findings.forEach(f => {
+      grid.innerHTML += `
+        <div class="finding-card">
+          <div class="finding-icon ${f.type}">${f.icon}</div>
+          <div class="finding-content">
+            <h4>${f.title}</h4>
+            <p>${f.desc}</p>
+          </div>
+          <div class="finding-status ${f.status}">${f.status === 'critical' ? 'Crítico' : f.status === 'warning' ? 'Atención' : 'Bien'}</div>
+        </div>`;
+    });
+
+    // CTA sub
+    const empresa = answers['empresa'] || 'tu PYME';
+    document.getElementById('cta-sub').textContent = `Hemos generado un plan de acción para ${empresa}. Reserva 30 minutos con un estratega de NeoDigital y recibe recomendaciones concretas para tu situación.`;
+  }
+
+  function openModal() {
+    document.getElementById('modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.add('hidden');
+    document.body.style.overflow = '';
+    document.getElementById('modal-form-state').classList.remove('hidden');
+    document.getElementById('modal-success').classList.add('hidden');
+  }
+
+  function submitBooking() {
+    const horario = document.getElementById('modal-horario').value;
+    if (!horario) { alert('Por favor selecciona un horario'); return; }
+    document.getElementById('modal-form-state').classList.add('hidden');
+    document.getElementById('modal-success').classList.remove('hidden');
+  }
+
+  function restartQuiz() {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    currentQ = 1;
+
+    // Reset UI
+    document.getElementById('screen-results').classList.remove('active');
+    document.getElementById('screen-hero').classList.add('active');
+
+    // Reset form
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    document.getElementById('leads-range').value = 10;
+    document.getElementById('leads-value').textContent = '10 leads/mes';
+    document.getElementById('inp-nombre').value = '';
+    document.getElementById('inp-empresa').value = '';
+    document.getElementById('inp-email').value = '';
+    document.getElementById('inp-budget').value = '';
+    document.getElementById('next-q1').disabled = true;
+    document.getElementById('next-q3').disabled = true;
+    document.getElementById('next-q5').disabled = true;
+    document.getElementById('next-q6').disabled = true;
+
+    // Reset questions visibility
+    for (let i = 1; i <= 6; i++) {
+      const q = document.getElementById('q' + i);
+      if (i === 1) q.classList.remove('hidden');
+      else q.classList.add('hidden');
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Init
+  updateLeadsValue(10);
+</script>
+</body>
+</html>
